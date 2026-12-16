@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.6
+
+- The log no longer mistakes the animal care list for the trap list.
+- Made for Survival Log 1.2.24311.
+
 ## 0.6.5
 
 - Clearer wording in the settings.

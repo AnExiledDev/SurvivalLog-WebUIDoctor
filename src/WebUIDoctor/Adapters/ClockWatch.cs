@@ -20,21 +20,6 @@ internal sealed class ClockWatch
     private static readonly TimeSpan RecheckDelay = TimeSpan.FromSeconds(3);
     private static readonly TimeSpan AnswerWait = TimeSpan.FromSeconds(5);
 
-    /// <summary>Finds the CoreUI1 frame from the Root page the way the trap list mod does.</summary>
-    private const string FindFrame =
-        "var fs=document.querySelectorAll('iframe'),w=null;" +
-        "for(var i=0;i<fs.length;i++){var c=fs[i].contentWindow;if(!c)continue;" +
-        "try{if(!/CoreUI1\\.html/i.test(String(c.location)))continue;}catch(e){continue;}w=c;break;}" +
-        "if(!w)return 'no CoreUI1 frame';";
-
-    private const string ReadScript =
-        "(function(){try{" + FindFrame +
-        "var s=w.eval('state');" +
-        "var t=String(s.clockHour).padStart(2,'0')+':'+String(Math.floor(s.clockMinute/10)*10).padStart(2,'0');" +
-        "var trap='active='+(s.trapsActive?1:0)+' traps='+(s.traps?s.traps.length:0)+' panel='+(w.document.querySelector('.trap-panel')?1:0);" +
-        "return 'ok|'+t+'|'+trap;" +
-        "}catch(e){return 'error: '+e;}})()";
-
     private readonly Action<string> _log;
     private ClockStep _step = ClockStep.Watching;
     private DateTime _nextCheckAt = DateTime.MinValue;
@@ -77,7 +62,7 @@ internal sealed class ClockWatch
 
         var read = new PendingRead(now + AnswerWait, ClockDrift.SecondOfDay(time.GetTotalSeconds()));
 
-        if (WebUi.TryRun(ReadScript, (Action<string>)(result => read.Reply = result ?? ""), out var failure))
+        if (WebUi.TryRun(CoreUiScripts.ReadClock, (Action<string>)(result => read.Reply = result ?? ""), out var failure))
         {
             _pending = read;
 
@@ -168,7 +153,7 @@ internal sealed class ClockWatch
 
         var seconds = ClockDrift.SecondOfDay(time.GetTotalSeconds());
         var isPaused = world.IsPause || time.IsPausedScale() ? "true" : "false";
-        var script = "(function(){try{" + FindFrame +
+        var script = "(function(){try{" + CoreUiScripts.FindFrame +
                      $"w.postMessage({{type:'WebUI_CoreUI1_TimeMsg',data:{{isPause:{isPaused}}}}},'*');" +
                      $"w.postMessage({{type:'WebUI_CoreUI1_ClockSyncMsg',data:{{clockTotalSeconds:{seconds}}}}},'*');return 'posted';" +
                      "}catch(e){return 'error: '+e;}})()";
