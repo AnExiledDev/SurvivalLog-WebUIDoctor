@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.7
+
+- Works with Survival Log 1.3.26018. The repair for a game left paused after the web UI crashes didn't work on that version.
+- Made for Survival Log 1.3.26018.
+
 ## 0.6.6
 
 - The log no longer mistakes the animal care list for the trap list.

@@ -26,7 +26,7 @@ internal static class PauseState
         var verdict = PauseHeal.Decide(before, trigger);
         log($"pause check: {before} -> {verdict}");
 
-        if (before.IsWorldPaused) log("pause check: last pause came from: " + Flatten(world._lastPauseStack));
+        if (before.IsWorldPaused) log("pause check: last pause came from: " + Flatten(world.DescribeLastPause()));
 
         if (verdict != PauseVerdict.Stuck) return;
 
@@ -65,5 +65,5 @@ internal static class PauseState
         }
     }
 
-    private static string Flatten(string? stack) => string.IsNullOrWhiteSpace(stack) ? "(not recorded)" : stack.Replace('\n', ' ').Replace('\r', ' ');
+    private static string Flatten(string? pause) => string.IsNullOrWhiteSpace(pause) ? "(not recorded)" : pause.Replace('\n', ' ').Replace('\r', ' ');
 }
